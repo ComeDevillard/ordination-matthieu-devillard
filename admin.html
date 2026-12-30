@@ -52,9 +52,9 @@
     const fields = [
       ['siteTitle','Titre du site'],['description','Description pour les moteurs de recherche'],
       ['heroEyebrow','Accueil · petite introduction'],['heroTitle','Accueil · titre (retours à la ligne autorisés)'],['heroQuote','Accueil · citation'],['heroQuoteCitation','Accueil · référence de la citation'],
-      ['eventEyebrow','Rendez-vous · introduction'],['eventTitle','Rendez-vous · titre'],['eventIntro','Rendez-vous · texte d’introduction'],['eventDay','Date · jour'],['eventMonth','Date · mois'],['eventDateNotice','Date · mention'],['eventKind','Célébration · libellé'],['eventService','Célébration · titre'],['eventVenue','Célébration · lieu'],['eventTimePlaceNote','Célébration · heure et note'],['eventAfterLabel','Après la célébration · libellé'],['eventAfterTitle','Après la célébration · titre'],['eventAfterVenue','Après la célébration · lieu'],['eventDraftNote','Note sur les informations provisoires'],
+      ['eventEyebrow','Rendez-vous · introduction'],['eventTitle','Rendez-vous · titre'],['eventIntro','Rendez-vous · texte d’introduction'],['eventDay','Date · jour'],['eventMonth','Date · mois'],['eventDateNotice','Date · heure'],['eventKind','Célébration · libellé'],['eventService','Célébration · titre'],['eventVenue','Célébration · lieu'],['eventAfterLabel','Après la célébration · libellé'],['eventAfterTitle','Après la célébration · titre'],['eventAfterVenue','Après la célébration · lieu'],
       ['accessEyebrow','Accès · introduction'],['accessTitle','Accès · titre'],['accessIntro','Accès · texte d’introduction'],['transitTitle','Accès · titre tramway'],['transitText','Accès · détails tramway'],['parkingTitle','Accès · titre voiture'],['parkingText','Accès · détails voiture'],
-      ['lodgingEyebrow','Hébergement · introduction'],['lodgingTitle','Hébergement · titre'],['lodgingIntro','Hébergement · texte d’introduction'],['tabFind','Onglet · recherche de logement'],['tabOffer','Onglet · proposition de logement'],['findTitle','Recherche · titre'],['findText','Recherche · texte'],['offerTitle','Proposition · titre'],['offerText','Proposition · texte'],['formIntro','Formulaire · introduction'],['formUrl','Formulaire · URL'],['privacyText','Formulaire · note de confidentialité'],
+      ['lodgingEyebrow','Hébergement · introduction'],['lodgingTitle','Hébergement · titre'],['lodgingIntro','Hébergement · texte d’introduction'],['formUrl','Formulaire · URL'],['privacyText','Formulaire · note de confidentialité'],
       ['supportEyebrow','Soutien · introduction'],['supportTitle','Soutien · titre'],['supportLead','Soutien · phrase principale'],['supportText1','Soutien · paragraphe 1'],['supportText2','Soutien · paragraphe 2'],['donationNote','Cagnotte · note'],['donationUrl','Cagnotte · URL'],['donationLabel','Cagnotte · texte du bouton'],['footerText','Pied de page']
     ];
     const form = document.getElementById('content-form');
@@ -63,7 +63,7 @@
     let content = {};
     function showStatus(text, kind='') { status.textContent = text; status.className = `admin-status ${kind}`; }
     function makeField(key,label,value) {
-      const wrap = document.createElement('div'); wrap.className = `admin-field${['heroTitle','heroQuote','transitText','parkingText','findText','offerText','supportText1','supportText2','donationNote','description'].includes(key) ? ' wide' : ''}`;
+      const wrap = document.createElement('div'); wrap.className = `admin-field${['heroTitle','heroQuote','transitText','parkingText','supportText1','supportText2','donationNote','description'].includes(key) ? ' wide' : ''}`;
       const caption = document.createElement('label'); caption.htmlFor = `field-${key}`; caption.textContent = label;
       const input = key.endsWith('Url') ? document.createElement('input') : document.createElement('textarea');
       input.id = `field-${key}`; input.name = key; input.value = value ?? ''; input.autocomplete = 'off';
