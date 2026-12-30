@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17150f">
+  <title>Édition du site · Ordination de Matthieu Devillard</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-page{min-height:100vh;background:#f5f2eb;color:#27251f;padding:clamp(1rem,4vw,3rem) 1rem 4rem}
+    .admin-shell{max-width:920px;margin:auto}.admin-header{margin-bottom:2rem}.admin-header h1{font:clamp(2rem,4vw,3.2rem)/1.08 Georgia,serif;margin:.3rem 0 1rem}.admin-header p{max-width:68ch;color:#5a574e;line-height:1.6}
+    .admin-card{background:white;border:1px solid #e6e0d4;border-radius:12px;padding:clamp(1rem,3vw,2rem);margin:1rem 0;box-shadow:0 10px 28px #201b1209}.admin-card h2{font:1.5rem Georgia,serif;margin:0 0 .7rem}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.admin-field{display:flex;flex-direction:column;gap:.4rem}.admin-field.wide{grid-column:1/-1}.admin-field label{font-weight:650;font-size:.92rem}.admin-field input,.admin-field textarea{font:inherit;width:100%;border:1px solid #c9c3b9;border-radius:7px;padding:.7rem;background:#fff;color:#24221d}.admin-field textarea{min-height:5rem;resize:vertical}.admin-actions{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:1rem}.admin-button{border:0;border-radius:7px;padding:.8rem 1rem;font:inherit;font-weight:650;cursor:pointer;background:#28251e;color:white}.admin-button.secondary{background:#eee9df;color:#28251e}.admin-button:disabled{opacity:.55;cursor:wait}.admin-status{min-height:1.5em;margin:.8rem 0 0;font-weight:600}.admin-status.error{color:#a12727}.admin-status.success{color:#256a3a}.admin-token{margin-top:1rem}.admin-small{font-size:.9rem;line-height:1.55;color:#5a574e}.admin-top{display:inline-block;margin-bottom:1.5rem;color:#55452b}
+    @media(max-width:680px){.admin-grid{grid-template-columns:1fr}.admin-field.wide{grid-column:auto}}
+  </style>
+</head>
+<body>
+  <main class="admin-page">
+    <div class="admin-shell">
+      <a class="admin-top" href="./">← Voir le site</a>
+      <header class="admin-header">
+        <p class="eyebrow dark">Administration</p>
+        <h1>Modifier les textes du site</h1>
+        <p>Les changements sont enregistrés dans le fichier <strong>content.json</strong> du dépôt GitHub et publiés par GitHub Pages. Cette page ne conserve pas le jeton après l’enregistrement.</p>
+      </header>
+      <section class="admin-card">
+        <h2>Contenu</h2>
+        <p class="admin-small">Les champs affichés ci-dessous correspondent aux textes publics du site. Les URL doivent commencer par <code>https://</code>.</p>
+        <form id="content-form" class="admin-grid"></form>
+      </section>
+      <section class="admin-card">
+        <h2>Enregistrer sur GitHub</h2>
+        <p class="admin-small">Pour autoriser l’écriture, crée un jeton d’accès personnel à granularité fine, limité à ce dépôt, avec uniquement <strong>Contents: Read and write</strong>. Ne le partage pas. Il reste en mémoire pendant cet enregistrement et n’est pas stocké dans le navigateur.</p>
+        <div class="admin-field admin-token">
+          <label for="github-token">Jeton GitHub</label>
+          <input id="github-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+        </div>
+        <div class="admin-actions">
+          <button class="admin-button" id="save-button" type="button">Enregistrer les modifications</button>
+          <button class="admin-button secondary" id="reload-button" type="button">Recharger le contenu en ligne</button>
+          <a class="admin-small" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Créer un jeton limité au dépôt</a>
+        </div>
+        <p id="status" class="admin-status" role="status" aria-live="polite"></p>
+      </section>
+      <p class="admin-small">Dépôt : <code>ComeDevillard/ordination-matthieu-devillard</code> · branche <code>main</code>. L’accès à cette page est public, mais la modification exige un jeton GitHub autorisé.</p>
+    </div>
+  </main>
+  <script>
+    const OWNER = 'ComeDevillard';
+    const REPO = 'ordination-matthieu-devillard';
+    const BRANCH = 'main';
+    const PATH = 'content.json';
+    const fields = [
+      ['siteTitle','Titre du site'],['description','Description pour les moteurs de recherche'],
+      ['heroEyebrow','Accueil · petite introduction'],['heroTitle','Accueil · titre (retours à la ligne autorisés)'],['heroQuote','Accueil · citation'],['heroQuoteCitation','Accueil · référence de la citation'],
+      ['eventEyebrow','Rendez-vous · introduction'],['eventTitle','Rendez-vous · titre'],['eventIntro','Rendez-vous · texte d’introduction'],['eventDay','Date · jour'],['eventMonth','Date · mois'],['eventDateNotice','Date · mention'],['eventKind','Célébration · libellé'],['eventService','Célébration · titre'],['eventVenue','Célébration · lieu'],['eventTimePlaceNote','Célébration · heure et note'],['eventAfterLabel','Après la célébration · libellé'],['eventAfterTitle','Après la célébration · titre'],['eventAfterVenue','Après la célébration · lieu'],['eventDraftNote','Note sur les informations provisoires'],
+      ['accessEyebrow','Accès · introduction'],['accessTitle','Accès · titre'],['accessIntro','Accès · texte d’introduction'],['transitTitle','Accès · titre tramway'],['transitText','Accès · détails tramway'],['parkingTitle','Accès · titre voiture'],['parkingText','Accès · détails voiture'],
+      ['lodgingEyebrow','Hébergement · introduction'],['lodgingTitle','Hébergement · titre'],['lodgingIntro','Hébergement · texte d’introduction'],['tabFind','Onglet · recherche de logement'],['tabOffer','Onglet · proposition de logement'],['findTitle','Recherche · titre'],['findText','Recherche · texte'],['offerTitle','Proposition · titre'],['offerText','Proposition · texte'],['formIntro','Formulaire · introduction'],['formUrl','Formulaire · URL'],['privacyText','Formulaire · note de confidentialité'],
+      ['supportEyebrow','Soutien · introduction'],['supportTitle','Soutien · titre'],['supportLead','Soutien · phrase principale'],['supportText1','Soutien · paragraphe 1'],['supportText2','Soutien · paragraphe 2'],['donationNote','Cagnotte · note'],['donationUrl','Cagnotte · URL'],['donationLabel','Cagnotte · texte du bouton'],['footerText','Pied de page']
+    ];
+    const form = document.getElementById('content-form');
+    const status = document.getElementById('status');
+    let remoteSha = '';
+    let content = {};
+    function showStatus(text, kind='') { status.textContent = text; status.className = `admin-status ${kind}`; }
+    function makeField(key,label,value) {
+      const wrap = document.createElement('div'); wrap.className = `admin-field${['heroTitle','heroQuote','transitText','parkingText','findText','offerText','supportText1','supportText2','donationNote','description'].includes(key) ? ' wide' : ''}`;
+      const caption = document.createElement('label'); caption.htmlFor = `field-${key}`; caption.textContent = label;
+      const input = key.endsWith('Url') ? document.createElement('input') : document.createElement('textarea');
+      input.id = `field-${key}`; input.name = key; input.value = value ?? ''; input.autocomplete = 'off';
+      if (key.endsWith('Url')) { input.type = 'url'; input.placeholder = 'https://…'; }
+      wrap.append(caption,input); return wrap;
+    }
+    function render(data) { content = data; form.replaceChildren(...fields.map(([key,label]) => makeField(key,label,data[key]))); }
+    async function readRemote() {
+      showStatus('Chargement du contenu…');
+      const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}`, {headers:{Accept:'application/vnd.github+json'}});
+      if (!response.ok) throw new Error(`Impossible de lire content.json (HTTP ${response.status}).`);
+      const file = await response.json();
+      const raw = atob(file.content.replace(/\s/g,''));
+      const bytes = Uint8Array.from(raw, char => char.charCodeAt(0));
+      render(JSON.parse(new TextDecoder().decode(bytes))); remoteSha = file.sha;
+      showStatus('Contenu en ligne chargé.');
+    }
+    function encodeBase64(value) { const bytes = new TextEncoder().encode(value); let binary = ''; bytes.forEach(byte => binary += String.fromCharCode(byte)); return btoa(binary); }
+    document.getElementById('reload-button').addEventListener('click', () => readRemote().catch(error => showStatus(error.message,'error')));
+    document.getElementById('save-button').addEventListener('click', async event => {
+      const button = event.currentTarget; const tokenField = document.getElementById('github-token'); const token = tokenField.value.trim();
+      if (!token) { showStatus('Saisis ton jeton GitHub pour enregistrer.','error'); tokenField.focus(); return; }
+      const next = Object.fromEntries(new FormData(form).entries());
+      for (const key of ['formUrl','donationUrl']) { try { const url = new URL(next[key]); if (url.protocol !== 'https:') throw new Error(); } catch { tokenField.value=''; showStatus(`L’adresse « ${key} » doit être une URL HTTPS valide.`,'error'); return; } }
+      button.disabled = true; showStatus('Enregistrement sur GitHub…');
+      try {
+        const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, {
+          method:'PUT', headers:{Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:`Bearer ${token}`,'X-GitHub-Api-Version':'2022-11-28'},
+          body:JSON.stringify({message:'Mettre à jour les textes du site',content:encodeBase64(JSON.stringify(next,null,2)+'\n'),sha:remoteSha,branch:BRANCH})
+        });
+        if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? 'Jeton refusé. Vérifie qu’il est limité à ce dépôt et qu’il autorise Contents: Read and write.' : `GitHub a refusé l’enregistrement (HTTP ${response.status}).`);
+        const result = await response.json(); remoteSha = result.content.sha; render(next); showStatus('Modifications enregistrées. GitHub Pages les publiera après le prochain déploiement.','success');
+      } catch (error) { showStatus(error.message || 'Échec de l’enregistrement.','error'); }
+      finally { tokenField.value=''; button.disabled = false; }
+    });
+    readRemote().catch(error => showStatus(error.message,'error'));
+  </script>
+</body>
+</html>
