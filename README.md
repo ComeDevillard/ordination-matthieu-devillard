@@ -4,9 +4,9 @@ Site statique français, prévu pour GitHub Pages.
 
 ## Publication
 
-Le site est servi depuis la racine du dépôt. Le workflow `.github/workflows/pages.yml` publie automatiquement les changements de la branche `main` quand GitHub Pages est configuré pour utiliser GitHub Actions.
+GitHub Pages sert les fichiers à la racine de la branche `main`.
 
-Adresse GitHub Pages par défaut : `https://comedevillard.github.io/ordination-matthieu-devillard/`.
+Adresse par défaut : `https://comedevillard.github.io/ordination-matthieu-devillard/`.
 
 ## Modifier les textes
 
