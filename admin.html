@@ -28,14 +28,16 @@
         <form id="content-form" class="admin-grid"></form>
       </section>
       <section class="admin-card">
-        <h2>Enregistrer sur GitHub</h2>
-        <p class="admin-small">Pour autoriser l’écriture, crée un jeton d’accès personnel à granularité fine, limité à ce dépôt, avec uniquement <strong>Contents: Read and write</strong>. Ne le partage pas. Il reste en mémoire pendant cet enregistrement et n’est pas stocké dans le navigateur.</p>
+        <h2>Enregistrer ou télécharger</h2>
+        <p class="admin-small">Tu peux télécharger tes modifications pour me les transmettre, ou les enregistrer directement sur GitHub avec un jeton. Pour l’enregistrement direct, crée un jeton à granularité fine limité à ce dépôt avec uniquement <strong>Contents: Read and write</strong>. Ne le partage pas : il reste en mémoire pendant l’enregistrement et n’est pas stocké dans le navigateur.</p>
         <div class="admin-field admin-token">
           <label for="github-token">Jeton GitHub</label>
           <input id="github-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
         </div>
+        <p class="admin-small">Le téléchargement crée un fichier JSON avec les champs affichés ci-dessus. Envoie-moi ce fichier pour que j’applique les modifications au site.</p>
         <div class="admin-actions">
-          <button class="admin-button" id="save-button" type="button">Enregistrer les modifications</button>
+          <button class="admin-button" id="download-button" type="button">Télécharger les modifications (.json)</button>
+          <button class="admin-button" id="save-button" type="button">Enregistrer les modifications sur GitHub</button>
           <button class="admin-button secondary" id="reload-button" type="button">Recharger le contenu en ligne</button>
           <a class="admin-small" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Créer un jeton limité au dépôt</a>
         </div>
@@ -82,6 +84,19 @@
       showStatus('Contenu en ligne chargé.');
     }
     function encodeBase64(value) { const bytes = new TextEncoder().encode(value); let binary = ''; bytes.forEach(byte => binary += String.fromCharCode(byte)); return btoa(binary); }
+    document.getElementById('download-button').addEventListener('click', () => {
+      const changes = Object.fromEntries(new FormData(form).entries());
+      const file = new Blob([JSON.stringify(changes, null, 2) + '\\n'], {type:'application/json;charset=utf-8'});
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'ordination-matthieu-devillard-modifications.json';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showStatus('Fichier téléchargé. Tu peux me l’envoyer ici pour appliquer ces changements.', 'success');
+    });
     document.getElementById('reload-button').addEventListener('click', () => readRemote().catch(error => showStatus(error.message,'error')));
     document.getElementById('save-button').addEventListener('click', async event => {
       const button = event.currentTarget; const tokenField = document.getElementById('github-token'); const token = tokenField.value.trim();
