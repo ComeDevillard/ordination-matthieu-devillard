@@ -10,10 +10,9 @@ Adresse par défaut : `https://comedevillard.github.io/ordination-matthieu-devil
 
 ## Modifier les textes
 
-- Ouvrir `/admin.html` sur le site publié.
-- Modifier les champs du formulaire.
-- Créer un jeton GitHub à granularité fine, limité à ce dépôt, avec `Contents: Read and write`.
-- Saisir le jeton pour enregistrer. Il est effacé du champ après la requête et n’est pas stocké dans le navigateur.
+- Ouvrir `/admin.html` sur le site publié et modifier les champs.
+- Pour me transmettre les changements, cliquer sur **Télécharger les modifications (.json)** puis joindre le fichier téléchargé dans la conversation.
+- Pour enregistrer directement, créer un jeton GitHub à granularité fine limité à ce dépôt, avec `Contents: Read and write`, puis le saisir dans l’admin. Il est effacé après la requête et n’est pas stocké dans le navigateur.
 
 Les textes du site sont dans `content.json`. Le jeton n’est jamais inclus dans les fichiers du dépôt. Ne pas utiliser un jeton classique ou un jeton autorisé sur tous les dépôts.
 
