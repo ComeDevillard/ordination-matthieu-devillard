@@ -13,7 +13,7 @@
   "eventDateNotice": "15h",
   "eventKind": "Célébration",
   "eventService": "Ordination diaconale",
-  "eventVenue": "Cathédrale Saint-Étienne",
+  "eventVenue": "Église Notre-Dame de Terrenoire",
   "eventAfterLabel": "Après la célébration",
   "eventAfterTitle": "Apéritif convivial",
   "eventAfterVenue": "À proximité de l’église",
@@ -34,9 +34,9 @@
   "supportLead": "Votre présence et votre prière sont déjà un cadeau immense et suffisant.",
   "supportText1": "Si toutefois vous souhaitez soutenir Matthieu dans son début de ministère, merci de ne pas lui offrir directement d’objets, de livres ou de vêtements liturgiques, afin d’éviter les doublons.",
   "supportText2": "Vous pouvez participer à la cagnotte, qui l’aidera à s’équiper et à rembourser le prêt accordé par le diocèse pour l’acquisition de sa voiture.",
-  "donationNote": "Lien de démonstration fictif, à remplacer avant de partager le site.",
+  "donationNote": "Si vous désirer offrir quelque chose qui n'est pas sur cette liste, vous pouvez consulter au préalable Ghislaine et Didier Devillard : gd.devillard@gmail.com",
   "donationUrl": "https://example.com/cagnotte-ordination-matthieu-devillard",
-  "donationLabel": "Voir la cagnotte (lien fictif)",
+  "donationLabel": "Voir la cagnotte",
   "footerText": "Merci de votre présence, de votre prière et de votre soutien.",
   "eventAddress": "5, Impasse Gérard Thivollet à Saint-Étienne"
 }
