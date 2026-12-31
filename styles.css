@@ -7,3 +7,5 @@
 .lodging-form-wrap{width:min(860px,100%);margin:0 auto 26px}
 .lodging-form-wrap .form-embed{height:760px}
 .privacy-hint{text-align:center}
+
+.event-address{display:block;margin:.45rem 0 0;color:#77736d;font-size:15px;line-height:1.5;text-decoration:underline;text-underline-offset:2px}.event-address:hover{color:#4d473c}.event-address:focus-visible{outline:2px solid currentColor;outline-offset:3px}.support-content [data-content="supportText1"] strong{font-size:1.05em;font-weight:700}
