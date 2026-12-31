@@ -5,7 +5,28 @@
     const content = await response.json();
     document.querySelectorAll('[data-content]').forEach(element => {
       const value = content[element.dataset.content];
-      if (typeof value === 'string') element.textContent = value;
+      if (typeof value !== 'string') return;
+      const emphasis = element.dataset.contentEmphasis;
+      if (emphasis && value.includes(emphasis)) {
+        const index = value.indexOf(emphasis);
+        const strong = document.createElement('strong');
+        strong.textContent = emphasis;
+        element.replaceChildren(
+          document.createTextNode(value.slice(0, index)),
+          strong,
+          document.createTextNode(value.slice(index + emphasis.length))
+        );
+      } else {
+        element.textContent = value;
+      }
+    });
+    document.querySelectorAll('[data-content-map-href]').forEach(element => {
+      const value = content[element.dataset.contentMapHref];
+      if (typeof value !== 'string' || !value.trim()) return;
+      const mapUrl = new URL('https://www.google.com/maps/search/');
+      mapUrl.searchParams.set('api', '1');
+      mapUrl.searchParams.set('query', value);
+      element.href = mapUrl.href;
     });
     document.querySelectorAll('[data-content-src]').forEach(element => {
       const value = content[element.dataset.contentSrc];
