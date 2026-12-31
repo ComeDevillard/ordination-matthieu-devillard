@@ -86,7 +86,7 @@
     function encodeBase64(value) { const bytes = new TextEncoder().encode(value); let binary = ''; bytes.forEach(byte => binary += String.fromCharCode(byte)); return btoa(binary); }
     document.getElementById('download-button').addEventListener('click', () => {
       const changes = Object.fromEntries(new FormData(form).entries());
-      const file = new Blob([JSON.stringify(changes, null, 2) + '\\n'], {type:'application/json;charset=utf-8'});
+      const file = new Blob([JSON.stringify(changes, null, 2) + '\n'], {type:'application/json;charset=utf-8'});
       const url = URL.createObjectURL(file);
       const link = document.createElement('a');
       link.href = url;
