@@ -1,0 +1,4 @@
+project_id = "remplacer-apres-supabase-link"
+
+[functions.save-site-content]
+verify_jwt = true
