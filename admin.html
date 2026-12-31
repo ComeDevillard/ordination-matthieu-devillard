@@ -20,35 +20,47 @@
       <header class="admin-header">
         <p class="eyebrow dark">Administration</p>
         <h1>Modifier les textes du site</h1>
-        <p>Les changements sont enregistrés dans le fichier <strong>content.json</strong> du dépôt GitHub et publiés par GitHub Pages. Cette page ne conserve pas le jeton après l’enregistrement.</p>
+        <p>Les changements sont enregistrés dans GitHub via un service Supabase sécurisé. Connecte-toi avec ton compte administrateur; le jeton GitHub reste côté serveur.</p>
       </header>
+      <section class="admin-card" id="auth-card">
+        <h2>Connexion administrateur</h2>
+        <p class="admin-small">Utilise le compte créé dans Supabase. La session sera mémorisée dans ce navigateur et renouvelée automatiquement.</p>
+        <div class="admin-grid">
+          <div class="admin-field"><label for="admin-email">Adresse e-mail</label><input id="admin-email" type="email" autocomplete="username"></div>
+          <div class="admin-field"><label for="admin-password">Mot de passe</label><input id="admin-password" type="password" autocomplete="current-password"></div>
+        </div>
+        <div class="admin-actions">
+          <button class="admin-button" id="login-button" type="button">Se connecter</button>
+          <button class="admin-button secondary" id="logout-button" type="button" hidden>Se déconnecter</button>
+        </div>
+        <p id="auth-status" class="admin-status" role="status" aria-live="polite"></p>
+      </section>
       <section class="admin-card">
         <h2>Contenu</h2>
         <p class="admin-small">Les champs affichés ci-dessous correspondent aux textes publics du site. Les URL doivent commencer par <code>https://</code>.</p>
         <form id="content-form" class="admin-grid"></form>
       </section>
       <section class="admin-card">
-        <h2>Enregistrer sur GitHub</h2>
-        <p class="admin-small">Pour autoriser l’écriture, crée un jeton d’accès personnel à granularité fine, limité à ce dépôt, avec uniquement <strong>Contents: Read and write</strong>. Ne le partage pas. Il reste en mémoire pendant cet enregistrement et n’est pas stocké dans le navigateur.</p>
-        <div class="admin-field admin-token">
-          <label for="github-token">Jeton GitHub</label>
-          <input id="github-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-        </div>
+        <h2>Enregistrer les modifications</h2>
+        <p class="admin-small">L’enregistrement passe par Supabase et met à jour <code>content.json</code> sur GitHub. Le jeton GitHub est conservé dans les secrets Supabase et n’est jamais envoyé au navigateur.</p>
         <div class="admin-actions">
           <button class="admin-button" id="save-button" type="button">Enregistrer les modifications</button>
           <button class="admin-button secondary" id="reload-button" type="button">Recharger le contenu en ligne</button>
-          <a class="admin-small" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Créer un jeton limité au dépôt</a>
         </div>
         <p id="status" class="admin-status" role="status" aria-live="polite"></p>
-      </section>
-      <p class="admin-small">Dépôt : <code>ComeDevillard/ordination-matthieu-devillard</code> · branche <code>main</code>. L’accès à cette page est public, mais la modification exige un jeton GitHub autorisé.</p>
+      </section> <p class="admin-small">Dépôt : <code>ComeDevillard/ordination-matthieu-devillard</code> · branche <code>main</code>. L’accès à cette page est public, mais la modification exige un jeton GitHub autorisé.</p>
     </div>
   </main>
+  <script src="supabase-config.js"></script>
   <script>
     const OWNER = 'ComeDevillard';
     const REPO = 'ordination-matthieu-devillard';
     const BRANCH = 'main';
     const PATH = 'content.json';
+    const config = window.ORDINATION_SUPABASE || {};
+    const SUPABASE_URL = (config.url || '').replace(/\/$/, '');
+    const SUPABASE_ANON_KEY = config.anonKey || '';
+    const SESSION_KEY = 'ordination-admin-supabase-session';
     const fields = [
       ['siteTitle','Titre du site'],['description','Description pour les moteurs de recherche'],
       ['heroEyebrow','Accueil · petite introduction'],['heroTitle','Accueil · titre (retours à la ligne autorisés)'],['heroQuote','Accueil · citation'],['heroQuoteCitation','Accueil · référence de la citation'],
@@ -59,9 +71,14 @@
     ];
     const form = document.getElementById('content-form');
     const status = document.getElementById('status');
+    const authStatus = document.getElementById('auth-status');
     let remoteSha = '';
-    let content = {};
+    let session = null;
     function showStatus(text, kind='') { status.textContent = text; status.className = `admin-status ${kind}`; }
+    function showAuthStatus(text, kind='') { authStatus.textContent = text; authStatus.className = `admin-status ${kind}`; }
+    function configured() {
+      return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('REMPLACER');
+    }
     function makeField(key,label,value) {
       const wrap = document.createElement('div'); wrap.className = `admin-field${['heroTitle','heroQuote','transitText','parkingText','supportText1','supportText2','donationNote','description'].includes(key) ? ' wide' : ''}`;
       const caption = document.createElement('label'); caption.htmlFor = `field-${key}`; caption.textContent = label;
@@ -70,7 +87,18 @@
       if (key.endsWith('Url')) { input.type = 'url'; input.placeholder = 'https://…'; }
       wrap.append(caption,input); return wrap;
     }
-    function render(data) { content = data; form.replaceChildren(...fields.map(([key,label]) => makeField(key,label,data[key]))); }
+    function render(data) { form.replaceChildren(...fields.map(([key,label]) => makeField(key,label,data[key]))); }
+    function persistSession(value) { session = value; if (value) localStorage.setItem(SESSION_KEY, JSON.stringify(value)); else localStorage.removeItem(SESSION_KEY); updateAuthUi(); }
+    function updateAuthUi() {
+      const signedIn = !!(session && session.access_token);
+      document.getElementById('admin-email').disabled = signedIn;
+      document.getElementById('admin-password').hidden = signedIn;
+      document.getElementById('login-button').hidden = signedIn;
+      document.getElementById('logout-button').hidden = !signedIn;
+      document.getElementById('save-button').disabled = !signedIn || !configured();
+      if (!configured()) showAuthStatus('Configuration Supabase manquante : renseigne supabase-config.js.', 'error');
+      else if (signedIn) showAuthStatus(`Connecté : ${session.user?.email || 'compte administrateur'}.`, 'success');
+    }
     async function readRemote() {
       showStatus('Chargement du contenu…');
       const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}?ref=${BRANCH}`, {headers:{Accept:'application/vnd.github+json'}});
@@ -81,24 +109,56 @@
       render(JSON.parse(new TextDecoder().decode(bytes))); remoteSha = file.sha;
       showStatus('Contenu en ligne chargé.');
     }
-    function encodeBase64(value) { const bytes = new TextEncoder().encode(value); let binary = ''; bytes.forEach(byte => binary += String.fromCharCode(byte)); return btoa(binary); }
+    async function authRequest(path, body) {
+      const response = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {method:'POST',headers:{'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY},body:JSON.stringify(body)});
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.msg || result.message || 'Connexion Supabase refusée.');
+      return result;
+    }
+    async function currentAccessToken() {
+      if (!session) throw new Error('Connecte-toi avant d’enregistrer.');
+      if ((session.expires_at || 0) > Math.floor(Date.now()/1000) + 60) return session.access_token;
+      const refreshed = await authRequest('token?grant_type=refresh_token', {refresh_token:session.refresh_token});
+      persistSession({...refreshed, expires_at:Math.floor(Date.now()/1000)+(refreshed.expires_in || 3600)});
+      return refreshed.access_token;
+    }
+    document.getElementById('login-button').addEventListener('click', async () => {
+      if (!configured()) { showAuthStatus('Configuration Supabase manquante : renseigne supabase-config.js.', 'error'); return; }
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      if (!email || !password) { showAuthStatus('Saisis ton adresse e-mail et ton mot de passe.', 'error'); return; }
+      const button = document.getElementById('login-button'); button.disabled = true; showAuthStatus('Connexion…');
+      try {
+        const result = await authRequest('token?grant_type=password', {email,password});
+        persistSession({...result, expires_at:Math.floor(Date.now()/1000)+(result.expires_in || 3600)});
+        document.getElementById('admin-password').value = '';
+      } catch (error) { showAuthStatus(error.message, 'error'); }
+      finally { button.disabled = false; }
+    });
+    document.getElementById('logout-button').addEventListener('click', () => { persistSession(null); showAuthStatus('Session effacée de ce navigateur.'); });
     document.getElementById('reload-button').addEventListener('click', () => readRemote().catch(error => showStatus(error.message,'error')));
     document.getElementById('save-button').addEventListener('click', async event => {
-      const button = event.currentTarget; const tokenField = document.getElementById('github-token'); const token = tokenField.value.trim();
-      if (!token) { showStatus('Saisis ton jeton GitHub pour enregistrer.','error'); tokenField.focus(); return; }
+      const button = event.currentTarget;
       const next = Object.fromEntries(new FormData(form).entries());
-      for (const key of ['formUrl','donationUrl']) { try { const url = new URL(next[key]); if (url.protocol !== 'https:') throw new Error(); } catch { tokenField.value=''; showStatus(`L’adresse « ${key} » doit être une URL HTTPS valide.`,'error'); return; } }
-      button.disabled = true; showStatus('Enregistrement sur GitHub…');
+      for (const key of ['formUrl','donationUrl']) { try { const url = new URL(next[key]); if (url.protocol !== 'https:') throw new Error(); } catch { showStatus(`L’adresse « ${key} » doit être une URL HTTPS valide.`,'error'); return; } }
+      if (!configured()) { showStatus('Configuration Supabase manquante : renseigne supabase-config.js.', 'error'); return; }
+      button.disabled = true; showStatus('Enregistrement sécurisé…');
       try {
-        const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`, {
-          method:'PUT', headers:{Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:`Bearer ${token}`,'X-GitHub-Api-Version':'2022-11-28'},
-          body:JSON.stringify({message:'Mettre à jour les textes du site',content:encodeBase64(JSON.stringify(next,null,2)+'\n'),sha:remoteSha,branch:BRANCH})
+        const accessToken = await currentAccessToken();
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/save-site-content`, {
+          method:'POST', headers:{'Content-Type':'application/json', apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${accessToken}`},
+          body:JSON.stringify({content:next,expectedSha:remoteSha})
         });
-        if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? 'Jeton refusé. Vérifie qu’il est limité à ce dépôt et qu’il autorise Contents: Read and write.' : `GitHub a refusé l’enregistrement (HTTP ${response.status}).`);
-        const result = await response.json(); remoteSha = result.content.sha; render(next); showStatus('Modifications enregistrées. GitHub Pages les publiera après le prochain déploiement.','success');
-      } catch (error) { showStatus(error.message || 'Échec de l’enregistrement.','error'); }
-      finally { tokenField.value=''; button.disabled = false; }
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || `Supabase a refusé l’enregistrement (HTTP ${response.status}).`);
+        remoteSha = result.sha || remoteSha; render(next); showStatus('Modifications enregistrées. GitHub Pages les publiera après le déploiement.', 'success');
+      } catch (error) {
+        if (/refresh token|invalid grant|session/i.test(error.message || '')) persistSession(null);
+        showStatus(error.message || 'Échec de l’enregistrement.', 'error');
+      } finally { button.disabled = false; updateAuthUi(); }
     });
+    try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { localStorage.removeItem(SESSION_KEY); session = null; }
+    updateAuthUi();
     readRemote().catch(error => showStatus(error.message,'error'));
   </script>
 </body>
