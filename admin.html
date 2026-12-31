@@ -94,7 +94,7 @@
       document.body.append(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showStatus('Fichier téléchargé. Tu peux me l’envoyer ici pour appliquer ces changements.', 'success');
     });
     document.getElementById('reload-button').addEventListener('click', () => readRemote().catch(error => showStatus(error.message,'error')));
